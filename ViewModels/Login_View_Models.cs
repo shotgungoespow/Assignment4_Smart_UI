@@ -1,5 +1,6 @@
 ﻿using Assignment4_Smart_UI.Models;
 using Assignment4_Smart_UI.Services;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
 using System;
@@ -121,69 +122,53 @@ namespace Assignment4_Smart_UI.ViewModels
         // Login logic
         private async Task Login()
         {
-            //if (Email!= null)
-            //{
-            //    string bla = "";
-            //}
-            //else
-            //{
-            //    Email = "";
-            //}
-            Password = "";
+            string check = email;
+            string second_check = password;
             EmailError = "";
             PasswordError = "";
-            bool loginValid = true;
 
             if (string.IsNullOrEmpty(Email))
             {
                 MsgColor = Color.FromArgb("#FFFF0000");
                 EmailError = "Please enter an email";
-                loginValid  = false;
- 
             }
 
             if (string.IsNullOrEmpty(Password))
             {
                 MsgColor = Color.FromArgb("#FFFF0000");
                 PasswordError = "Please enter a password";
-                loginValid= false;
+                return;
             }
 
-            User? matchedUser = DataRepository.users.FirstOrDefault(user => (user.Email).ToLower() == Email.ToLower());
-            
-            if (matchedUser == null)
+            int status = await DataRepository.CheckUserAuth(email, password);
+            if(status == 0) { }
+            else if (status == 1)
             {
-                loginValid = false;
-
-                if (EmailError != "Please enter an email")
-                {
-                    MsgColor = Color.FromArgb("#FFFF0000");
-                    EmailError = "Incorrect Email";
-                }
+                PasswordError = "Incorrect Password";
+                return;
+            }
+            else if (status == 2)
+            {
+                EmailError = "Incorrect Email";
+                return;
             }
             else
             {
-                if (matchedUser.Password != password)
-                {
-                    MsgColor = Color.FromArgb("#FFFF0000");
-                    PasswordError = "Incorrect Password";
-                    loginValid = false;
-                }
+                EmailError = "Incorrect Email";
+                PasswordError = "Incorrect Password";
             }
 
-            if (loginValid)
-            {
-                MsgColor = Color.FromArgb("#FF228B22");
-                passwordError = "Login Successful";
-                await Task.Delay(1000);
-                await Shell.Current.GoToAsync("//First_Page");
-            }
+            await Shell.Current.GoToAsync("//First_Page");
         }
 
 
         // Sign up logic
         private async Task SignUp()
-        {  await Shell.Current.GoToAsync("//Register_Page"); }
+        {
+            EmailError = "";
+            PasswordError = "";
+            await Shell.Current.GoToAsync("//Register_Page");
+        }
 
         #endregion
 

@@ -47,9 +47,6 @@ public partial class Register_Page : ContentPage
 		}
 		else
 		{
-			ConfirmPasswordError.TextColor = Colors.Green;
-			ConfirmPasswordError.Text = "Register Succes";
-			await Task.Delay(1000);
 			await Shell.Current.GoToAsync("//First_Page");
 		}
 
